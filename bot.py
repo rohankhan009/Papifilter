@@ -22,7 +22,7 @@ from telegram.ext import (
 # =====================================================================
 # CONFIG - Credentials Set Directly
 # =====================================================================
-BOT_TOKEN = "[REDACTED]"
+BOT_TOKEN = "9069119659:AAGo-yLM_Gcw_gltiiNefrX0_NT7JCh_06c"
 ADMIN_IDS = [8922842091]
 FORWARD_CHANNEL_ID = -1004380032004
 ALLOW_ALL_USERS = True
