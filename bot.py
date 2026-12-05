@@ -28,7 +28,7 @@ ADMIN_IDS = [int(x) for x in os.getenv("ADMIN_IDS", "8922842091").split(",")]
 FORWARD_CHANNEL_ID = int(os.getenv("FORWARD_CHANNEL_ID", "-1004380032004"))
 ALLOW_ALL_USERS = os.getenv("ALLOW_ALL_USERS", "true").lower() == "true"
 
-BASE_DIR = Path("/opt/data/balance_bot")
+BASE_DIR = Path(os.getcwd())
 DATA_DIR = BASE_DIR / "data"
 LOGS_DIR = BASE_DIR / "logs"
 USERS_DIR = DATA_DIR / "users"
