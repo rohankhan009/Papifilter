@@ -23,12 +23,12 @@ from telegram.ext import (
 # =====================================================================
 # CONFIG
 # =====================================================================
-BOT_TOKEN = os.getenv("BOT_TOKEN", "9069119659:AAGo-yLM_Gcw_gltiiNefrX0_NT7JCh_06c")
+BOT_TOKEN = os.getenv("BOT_TOKEN", "[REDACTED]")
 ADMIN_IDS = [int(x) for x in os.getenv("ADMIN_IDS", "8922842091").split(",")]
 FORWARD_CHANNEL_ID = int(os.getenv("FORWARD_CHANNEL_ID", "-1004380032004"))
 ALLOW_ALL_USERS = os.getenv("ALLOW_ALL_USERS", "true").lower() == "true"
 
-BASE_DIR = Path(os.getcwd())
+BASE_DIR = Path("/opt/data/balance_bot")
 DATA_DIR = BASE_DIR / "data"
 LOGS_DIR = BASE_DIR / "logs"
 USERS_DIR = DATA_DIR / "users"
