@@ -23,12 +23,12 @@ from telegram.ext import (
 # =====================================================================
 # CONFIG
 # =====================================================================
-BOT_TOKEN = os.getenv("BOT_TOKEN", "[REDACTED]")
+BOT_TOKEN = os.getenv("BOT_TOKEN", "9069119659:AAGo-yLM_Gcw_gltiiNefrX0_NT7JCh_06c")
 ADMIN_IDS = [int(x) for x in os.getenv("ADMIN_IDS", "8922842091").split(",")]
 FORWARD_CHANNEL_ID = int(os.getenv("FORWARD_CHANNEL_ID", "-1004380032004"))
 ALLOW_ALL_USERS = os.getenv("ALLOW_ALL_USERS", "true").lower() == "true"
 
-BASE_DIR = Path("/opt/data/balance_bot")
+BASE_DIR = Path(os.getcwd())
 DATA_DIR = BASE_DIR / "data"
 LOGS_DIR = BASE_DIR / "logs"
 USERS_DIR = DATA_DIR / "users"
@@ -64,7 +64,6 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     level=logging.INFO,
     handlers=[
-        logging.FileHandler(LOGS_DIR / "bot.log"),
         logging.StreamHandler()
     ]
 )
@@ -506,14 +505,12 @@ async def auto_refresh_all_users(context):
             except Exception as e:
                 logger.error(f"Auto-refresh error for {user_id}: {e}")
 
-async def auto_refresh_loop(context):
-    while True:
-        try:
-            await asyncio.sleep(CHECK_INTERVAL)
-            await auto_refresh_all_users(context)
-        except Exception as e:
-            logger.error(f"Auto-refresh loop error: {e}")
-            await asyncio.sleep(CHECK_INTERVAL)
+async def auto_refresh_job(context):
+    """Job queue callback for auto-refresh"""
+    try:
+        await auto_refresh_all_users(context)
+    except Exception as e:
+        logger.error(f"Auto-refresh job error: {e}")
 
 # =====================================================================
 # UI - Menus & Keyboards
@@ -1610,7 +1607,11 @@ def main():
     print(f"✅ Auto-refresh every {CHECK_INTERVAL}s\n")
     
     async def post_init(application):
-        asyncio.create_task(auto_refresh_loop(application))
+        application.job_queue.run_repeating(
+            auto_refresh_job,
+            interval=CHECK_INTERVAL,
+            first=CHECK_INTERVAL
+        )
     
     app.post_init = post_init
     app.run_polling(allowed_updates=Update.ALL_TYPES)
