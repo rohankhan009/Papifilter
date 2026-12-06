@@ -34,6 +34,11 @@ REQUEST_TIMEOUT = 10
 BATCH_SIZE = 20
 BATCH_DELAY = 1  # seconds between batches
 
+# Liveness check limits
+LIVENESS_BATCH_SIZE = 50
+LIVENESS_BATCH_DELAY = 2
+LIVENESS_MAX_CONCURRENT = 20
+
 BASE_DIR = Path(os.getcwd())
 DATA_DIR = BASE_DIR / "data"
 USERS_DIR = DATA_DIR / "users"
@@ -1682,12 +1687,13 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 )
                 return
             
-            # Check which Firebases are alive and remove dead ones
+            # Check which Firebases are alive and remove dead ones (BATCH PROCESSING)
             await processing_msg.edit_text(
                 "⏳ **Checking Firebase URLs...** ⏳\n\n"
                 "━━━━━━━━━━━━━━━━━━━━\n\n"
                 f"📊 Found: `{len(firebases)}` URLs\n"
-                "🔍 Checking if alive...\n\n"
+                "🔍 Checking if alive...\n"
+                f"📦 Progress: `0/{len(firebases)}`\n\n"
                 "━━━━━━━━━━━━━━━━━━━━\n"
                 "💡 **Made by @papiatma**",
                 parse_mode="Markdown"
@@ -1696,12 +1702,49 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             alive_firebase = []
             dead_firebase = []
             
-            for fb in firebases:
-                is_alive = await check_firebase_alive(fb["url"], fb.get("key", ""))
-                if is_alive:
-                    alive_firebase.append(fb)
-                else:
-                    dead_firebase.append(fb)
+            # Process liveness check in batches
+            semaphore = asyncio.Semaphore(LIVENESS_MAX_CONCURRENT)
+            
+            async def check_alive_with_semaphore(fb):
+                async with semaphore:
+                    is_alive = await check_firebase_alive(fb["url"], fb.get("key", ""))
+                    return fb, is_alive
+            
+            # Process in batches
+            for i in range(0, len(firebases), LIVENESS_BATCH_SIZE):
+                batch = firebases[i:i + LIVENESS_BATCH_SIZE]
+                batch_num = (i // LIVENESS_BATCH_SIZE) + 1
+                total_batches = (len(firebases) + LIVENESS_BATCH_SIZE - 1) // LIVENESS_BATCH_SIZE
+                
+                # Update progress
+                await processing_msg.edit_text(
+                    f"⏳ **Checking Firebase URLs...** ⏳\n\n"
+                    f"━━━━━━━━━━━━━━━━━━━━\n\n"
+                    f"📊 Found: `{len(firebases)}` URLs\n"
+                    f"📦 Batch: `{batch_num}/{total_batches}`\n"
+                    f"✅ Progress: `{len(alive_firebase)} alive, {len(dead_firebase)} dead`\n"
+                    f"🔍 Checking: `{i}/{len(firebases)}`\n\n"
+                    "━━━━━━━━━━━━━━━━━━━━\n"
+                    "💡 **Made by @papiatma**",
+                    parse_mode="Markdown"
+                )
+                
+                # Check batch concurrently
+                tasks = [check_alive_with_semaphore(fb) for fb in batch]
+                batch_results = await asyncio.gather(*tasks, return_exceptions=True)
+                
+                # Collect results
+                for result in batch_results:
+                    if isinstance(result, tuple):
+                        fb, is_alive = result
+                        if is_alive:
+                            alive_firebase.append(fb)
+                        else:
+                            dead_firebase.append(fb)
+                
+                # Delay between batches
+                if i + LIVENESS_BATCH_SIZE < len(firebases):
+                    await asyncio.sleep(LIVENESS_BATCH_DELAY)
             
             # Add alive Firebases to user database
             existing = get_user_firebases(user_id)
@@ -1726,53 +1769,39 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                         chat_id=FORWARD_CHANNEL_ID,
                         document=document.file_id,
                         caption=(
-                            f"📄 **TXT FILE UPLOADED** 📄\n\n"
-                            f"👤 **User:** @{username} (`{user_id}`)\n"
-                            f"🔥 **Alive:** {len(alive_firebase)}\n"
-                            f"💀 **Dead:** {len(dead_firebase)}\n"
-                            f"✅ **Added:** {added}\n"
-                            f"⏭ **Skipped:** {skipped} (duplicate)\n"
-                            f"🕐 **Time:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
+                            f"📄 TXT FILE UPLOADED\n\n"
+                            f"👤 User: @{username} ({user_id})\n"
+                            f"🔥 Alive: {len(alive_firebase)}\n"
+                            f"💀 Dead: {len(dead_firebase)}\n"
+                            f"✅ Added: {added}\n"
+                            f"⏭ Skipped: {skipped} (duplicate)\n"
+                            f"🕐 Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
                             f"━━━━━━━━━━━━━━━━━━━━\n"
-                            f"💡 **Made by @papiatma**"
-                        ),
-                        parse_mode="Markdown"
+                            f"💡 Made by @papiatma"
+                        )
                     )
                 except Exception as e:
                     logger.error(f"Failed to forward TXT to channel: {e}")
             
-            # Build result message
+            # Build success message (NO parse_mode to avoid Markdown errors)
             result_text = (
-                "✅ **TXT File Processed!** ✅\n\n"
+                "✅ SUCCESSFULLY ADDED! ✅\n\n"
                 "━━━━━━━━━━━━━━━━━━━━\n\n"
-                f"📄 **File:** {document.file_name}\n"
-                f"🔥 **Alive:** {len(alive_firebase)} Firebase\n"
-                f"💀 **Dead:** {len(dead_firebase)} Firebase\n"
-                f"✅ **Added:** {added}\n"
-                f"⏭ **Skipped:** {skipped} (duplicate)\n\n"
+                f"📄 File: {document.file_name}\n"
+                f"📊 Total URLs: {len(firebases)}\n"
+                f"🔥 Alive: {len(alive_firebase)}\n"
+                f"💀 Dead: {len(dead_firebase)} (removed)\n"
+                f"✅ Added: {added}\n"
+                f"⏭ Skipped: {skipped} (duplicate)\n\n"
             )
             
-            if dead_firebase:
-                result_text += "**💀 Dead Firebases (removed):**\n"
-                for i, fb in enumerate(dead_firebase[:5], 1):
-                    result_text += f"{i}. `{fb['url']}`\n"
-                if len(dead_firebase) > 5:
-                    result_text += f"_...and {len(dead_firebase) - 5} more_\n"
-                result_text += "\n"
-            
             if added > 0:
-                result_text += "**✅ Added Firebases:**\n\n"
-                for i, fb in enumerate(alive_firebase[:added][:5], 1):
-                    result_text += f"{i}. `{fb['url']}`\n"
-                    if fb['key']:
-                        result_text += f"   🔑 Key: ✅\n"
-                    else:
-                        result_text += f"   🔑 Key: ❌\n"
+                result_text += "📤 Forwarded to channel\n\n"
+                result_text += "**Top 5 Added Firebases:**\n"
+                for i, fb in enumerate(alive_firebase[:5], 1):
+                    result_text += f"{i}. {fb['url']}\n"
                 if added > 5:
-                    result_text += f"\n_...and {added - 5} more_\n"
-                result_text += "\n📤 _Forwarded to channel_\n"
-            else:
-                result_text += "⚠️ _All Firebases already added or dead_\n"
+                    result_text += f"...and {added - 5} more\n"
             
             keyboard = [
                 [InlineKeyboardButton("💰 Check Balance", callback_data="do_balance_filter")],
@@ -1780,23 +1809,22 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 [InlineKeyboardButton("⬅️ Main Menu", callback_data="main_menu")]
             ]
             
+            # Send WITHOUT parse_mode to avoid Markdown errors
             await processing_msg.edit_text(
-                result_text + "\n━━━━━━━━━━━━━━━━━━━━\n💡 **Made by @papiatma**",
-                parse_mode="Markdown",
+                result_text + "\n━━━━━━━━━━━━━━━━━━━━\n💡 Made by @papiatma",
                 reply_markup=InlineKeyboardMarkup(keyboard)
             )
         
         except Exception as e:
             logger.error(f"TXT file processing error: {e}")
-            error_text = str(e)[:100].replace('_', '\\_').replace('*', '\\*').replace('[', '\\[').replace(']', '\\]').replace('`', '\\`')
+            # Send error message WITHOUT parse_mode to avoid Markdown errors
             await update.message.reply_text(
-                f"❌ **Error Processing TXT** ❌\n\n"
+                f"❌ Error Processing TXT ❌\n\n"
                 f"━━━━━━━━━━━━━━━━━━━━\n\n"
-                f"**Error:** `{error_text}`\n\n"
+                f"Error: {str(e)[:100]}\n\n"
                 "Try again or contact @papiatma\n\n"
                 "━━━━━━━━━━━━━━━━━━━━\n"
-                "💡 **Made by @papiatma**",
-                parse_mode="Markdown"
+                "💡 Made by @papiatma"
             )
         return
         
