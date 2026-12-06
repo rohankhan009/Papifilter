@@ -68,6 +68,228 @@ BLOCKED_BANK_LABELS = {
     "IRSMSA", "RGBANK"
 }
 
+# Valid Indian bank sender ID patterns (whitelist) - COMPREHENSIVE
+VALID_BANK_SENDER_PATTERNS = [
+    # HDFC Bank - Multiple formats
+    r'^HDFCBK', r'^HDFCBA', r'^HDFCAL', r'^HDFCBN', r'^HDFCCC',
+    r'^HDFCDC', r'^HDFCFD', r'^HDFCGC', r'^HDFCHI', r'^HDFCHL',
+    r'^HDFCIT', r'^HDFCLI', r'^HDFCPL', r'^HDFCRD', r'^HDFCSD',
+    r'^HDFCSE', r'^HDFCUN', r'^HRHDFC', r'^DPCSDX', r'^EBTALT',
+    
+    # SBI Bank - Multiple formats
+    r'^SBIBNK', r'^SBIBN', r'^SBIUPI', r'^SBIINB', r'^ATMSBI',
+    r'^ATMSMS', r'^ATMTAD', r'^ATMMON', r'^ATMMVS', r'^ACEPLC',
+    r'^AGMITS', r'^CBSSBI', r'^CCCDEL', r'^CCHRIR', r'^CCONLN',
+    r'^CCPCAH', r'^CCPCCN', r'^CCRSBI', r'^CMPHYD', r'^CFOBAN',
+    r'^CSDSBI', r'^CTDSBI', r'^CTMUGM', r'^DBPSBI', r'^DSADM',
+    r'^EDSADM', r'^FIDSBI', r'^FMCLUC', r'^FSLOCT', r'^GCCSBI',
+    r'^GRCSBG', r'^GRCSBI', r'^GSCLOC', r'^HRMSCC', r'^IAPPRV',
+    r'^ICMTRG', r'^IMAHYD', r'^ISDSBI', r'^ITCOMP', r'^ITRISK',
+    r'^ITRSNC', r'^ITSDEL', r'^ITSLHO', r'^MMSBI', r'^RBOPEN',
+    r'^RMMBNR', r'^RMRBLY', r'^SBCDRE', r'^SBCWMS', r'^SBDBTL',
+    r'^SBDCOG', r'^SBECOM', r'^SBEPAY', r'^SBEREG', r'^SBERMS',
+    r'^SBFIAH', r'^SBFIMF', r'^SBGALR', r'^SBGITC', r'^DGTBNK',
+    
+    # ICICI Bank - Multiple formats
+    r'^ICICIB', r'^ICICIN', r'^ICICBK', r'^ICIBNK', r'^ICBANK',
+    r'^ICICIH', r'^ICICIK', r'^ICICIL', r'^ICICTC', r'^ICIEMP',
+    r'^ICIOTP', r'^ISRVCE', r'^ISECLD',
+    
+    # Axis Bank - Multiple formats
+    r'^AXISBK', r'^AXISB', r'^AXISHR', r'^AXISIN', r'^AXISMR',
+    r'^AXISPR', r'^AXISSR', r'^AXSFI', r'^AXSFIN', r'^FCHRGE',
+    r'^UTIBNK',
+    
+    # Kotak Mahindra Bank
+    r'^KOTAKB', r'^KKBK',
+    
+    # Punjab National Bank
+    r'^PNBKOT', r'^PNBKN', r'^PUNBNK',
+    
+    # Bank of Baroda - Multiple formats
+    r'^BOBRBK', r'^BOBAR', r'^BOBBIZ', r'^BOBBNK', r'^BOBCMS',
+    r'^BOBCRM', r'^BOBFRM', r'^BOBMSG', r'^BOBOTP', r'^BOBRAJ',
+    r'^BOBSCE', r'^BOBSCF', r'^BOBSMS', r'^BOBTRE', r'^BOBTXN',
+    r'^BOBUPG', r'^BOBUPI',
+    
+    # IDFC First Bank - Multiple formats
+    r'^IDFCBK', r'^IDFIFB', r'^IDFCCM', r'^IDFCFB', r'^IDFCFZ',
+    r'^IDFCIT', r'^IDFCTS', r'^IDFCZ', r'^IDFSIT',
+    
+    # IndusInd Bank
+    r'^INDUSB', r'^INDUSA', r'^INDUSO',
+    
+    # Yes Bank
+    r'^YESBNK', r'^YESBKN',
+    
+    # Federal Bank - Multiple formats
+    r'^FEDBNK', r'^FBL', r'^FEDADV', r'^FEDOTP',
+    
+    # Canara Bank - Multiple formats
+    r'^CANBNK', r'^CAANBK', r'^CANRRB', r'^CANRWD',
+    
+    # City Union Bank - Multiple formats
+    r'^CUBANK', r'^CUBFST', r'^CUBLTD', r'^CUBOTP', r'^CUBSMS',
+    r'^CUBUPI',
+    
+    # RBL Bank - Multiple formats
+    r'^RATBNK', r'^RBLBK', r'^FASTDV',
+    
+    # AU Small Finance Bank (SEPARATE BANK)
+    r'^AUBANK', r'^AUBMSG', r'^AUBSMS',
+    
+    # DCB Bank
+    r'^DCBBNK', r'^DCBANK', r'^DCBDCB',
+    
+    # Karnataka Bank
+    r'^KARBNK',
+    
+    # Karur Vysya Bank
+    r'^KVBANK',
+    
+    # South Indian Bank
+    r'^SIBANK', r'^SIB',
+    
+    # Tamilnad Mercantile Bank
+    r'^TMBANK',
+    
+    # Jammu & Kashmir Bank
+    r'^JKBANK', r'^JKCARD',
+    
+    # Dhanlaxmi Bank
+    r'^DHANBK',
+    
+    # CSB Bank
+    r'^CSBBNK',
+    
+    # Citibank
+    r'^CITIBK', r'^CITIBA', r'^CITIBN', r'^CITI',
+    
+    # HSBC Bank
+    r'^HSBCBK', r'^HSBCEX', r'^HSBCIM', r'^HSBCIN',
+    
+    # Standard Chartered Bank
+    r'^STANBK', r'^FROMSC',
+    
+    # DBS Bank
+    r'^DBSBNK',
+    
+    # Deutsche Bank
+    r'^DEUTBK', r'^DBALRT',
+    
+    # IDBI Bank
+    r'^IDBIBK', r'^IDBIDL',
+    
+    # Indian Bank
+    r'^INDBNK', r'^INBUPI',
+    
+    # Indian Overseas Bank - Multiple formats
+    r'^IOBBNK', r'^IOBANK', r'^IOBATM', r'^IOBBQR', r'^IOBCHN',
+    r'^IOBHRD', r'^IOBJLS', r'^IOBMKT', r'^IOBOTP',
+    
+    # Bank of India - Multiple formats
+    r'^BOIIND', r'^BOIINT', r'^BOIJGB', r'^BOILON', r'^BOINJG',
+    r'^BOIREM', r'^BOISAF', r'^BOISME', r'^BOIVKG', r'^BOIBAL',
+    
+    # Central Bank of India
+    r'^CENTBK',
+    
+    # Union Bank of India
+    r'^UNIONB', r'^UBIBNK',
+    
+    # Bank of Maharashtra
+    r'^BOMBNK',
+    
+    # Andhra Bank
+    r'^ANDBNK',
+    
+    # Corporation Bank
+    r'^CORPBK',
+    
+    # Syndicate Bank - Multiple formats
+    r'^SYNBNK', r'^ASBALT', r'^BRDSEC', r'^BPMCTR', r'^CIRALT',
+    r'^COVIGL', r'^DGMGZB', r'^DGMGZD', r'^DGMRBD', r'^DMSALT',
+    r'^EMLOTP', r'^FGMCHN', r'^FGMMUM', r'^GMCCDC', r'^GMPERS',
+    r'^GMSMAD', r'^HOCPPC', r'^HOHRMS', r'^HOSRDD', r'^RIMUMB',
+    r'^ROLUDH', r'^RONELL', r'^ROTVPM', r'^ROUDPI', r'^ROVARN',
+    r'^RORURL',
+    
+    # Oriental Bank of Commerce
+    r'^OBCBNK',
+    
+    # Vijaya Bank
+    r'^VIJBNK',
+    
+    # Dena Bank
+    r'^DENABK', r'^BKDENA',
+    
+    # Allahabad Bank
+    r'^ALBANK',
+    
+    # Paytm Payments Bank (SEPARATE BANK)
+    r'^PAYTM', r'^PAYTMP',
+    
+    # Airtel Payments Bank (SEPARATE BANK)
+    r'^AIRTEL', r'^AIRBNK', r'^AIRBSE', r'^AIRBSI',
+    
+    # Fino Payments Bank (SEPARATE BANK)
+    r'^FINOBK', r'^FINOHR', r'^FINOIN', r'^FINOPB', r'^FINO', r'^FSLBK',
+    
+    # Jio Payments Bank (SEPARATE BANK)
+    r'^JPYBL',
+    
+    # NSDL Payments Bank (SEPARATE BANK)
+    r'^NSDL',
+    
+    # India Post Payments Bank (SEPARATE BANK)
+    r'^IPBCOM', r'^IPBKYC', r'^IPBMSG', r'^IPBOFR', r'^IPBOTP', r'^IPBSEC',
+    
+    # Equitas Small Finance Bank (SEPARATE BANK)
+    r'^EQUITAS', r'^EQBANK', r'^EQUTAS', r'^EQUTAT', r'^EQUTAX',
+    
+    # Jana Small Finance Bank (SEPARATE BANK)
+    r'^JANABK', r'^JANATR', r'^JANATX',
+    
+    # Fincare Small Finance Bank (SEPARATE BANK)
+    r'^FNCARE',
+    
+    # Suryoday Small Finance Bank (SEPARATE BANK)
+    r'^SURYODAY',
+    
+    # Ujjivan Small Finance Bank (SEPARATE BANK)
+    r'^UJJIVAN',
+    
+    # Bandhan Bank (SEPARATE BANK)
+    r'^BANDHAN', r'^BDNSMS', r'^BNDNBK', r'^BNDNHL',
+    
+    # ESAF Small Finance Bank (SEPARATE BANK)
+    r'^ESAFIT', r'^ESAFOT', r'^ESAFPB', r'^ESAFPR', r'^ESAFSF',
+    r'^ESAFTR', r'^ESFUAT', r'^EASFBT',
+    
+    # Fincare Small Finance Bank (SEPARATE BANK)
+    r'^107750',
+]
+
+# Spam sender patterns to block
+SPAM_SENDER_PATTERNS = [
+    r'^[A-Z]{6}\d',  # 6 letters followed by numbers (junk)
+    r'^[A-Z]{2}\d{4}',  # 2 letters + 4 numbers
+    r'^\d{6}',  # All numbers
+    r'^VM-',  # VM- prefix (junk)
+    r'^JD-',  # JD- prefix (junk)
+    r'^BZ-',  # BZ- prefix (junk)
+    r'^AD-',  # AD- prefix (junk)
+    r'^[A-Z]{2}-[A-Z]{4}',  # XX-XXXX pattern (junk)
+    # Add specific spam senders
+    r'^PUREBR',  # Pure spam
+    r'^SPAMBR',  # Spam broker
+    r'^LOANBR',  # Loan broker
+    r'^OFFERBR', # Offer broker
+    r'^MARKET',  # Marketing
+    r'^PROMO',   # Promotional
+    r'^ADVER',   # Advertisement
+]
+
 # Logging
 logging.basicConfig(
     format='%(asctime)s - %(levelname)s - %(message)s',
@@ -106,7 +328,9 @@ def get_user_settings(user_id):
         "credit_alert": DEFAULT_CREDIT_ALERT,
         "bank_filter": [],
         "device_filter": "online",
-        "auto_refresh": True
+        "auto_refresh": True,
+        "credit_notify_enabled": False,
+        "credit_notify_channel_id": ""
     })
 
 def save_user_settings(user_id, settings):
@@ -233,6 +457,308 @@ def is_blocked_bank(bank_name):
             return True
     return False
 
+def is_valid_bank_sender(sender):
+    """Check if sender is a valid Indian bank sender ID"""
+    sender_upper = sender.strip().upper()
+    
+    # Check against spam patterns first
+    for pattern in SPAM_SENDER_PATTERNS:
+        if re.match(pattern, sender_upper):
+            return False
+    
+    # Check against valid bank patterns
+    for pattern in VALID_BANK_SENDER_PATTERNS:
+        if re.match(pattern, sender_upper):
+            return True
+    
+    # If no match, check if it looks like a bank sender (6 chars, alphanumeric)
+    if len(sender_upper) == 6 and sender_upper.isalnum():
+        # Additional check: should not be in blocked list
+        if not is_blocked_bank(sender_upper):
+            return True
+    
+    return False
+
+def clean_bank_name(sender):
+    """Extract clean bank name from sender ID"""
+    sender_upper = sender.strip().upper()
+    
+    # Map sender IDs to bank names (COMPREHENSIVE)
+    bank_mapping = {
+        # HDFC Bank
+        'HDFCBK': 'HDFC Bank',
+        'HDFCBA': 'HDFC Bank',
+        'HDFCAL': 'HDFC Bank',
+        'HDFCBN': 'HDFC Bank',
+        'HDFCCC': 'HDFC Bank',
+        'HDFCDC': 'HDFC Bank',
+        'HDFCFD': 'HDFC Bank',
+        'HDFCGC': 'HDFC Bank',
+        'HDFCHI': 'HDFC Bank',
+        'HDFCHL': 'HDFC Bank',
+        'HDFCIT': 'HDFC Bank',
+        'HDFCLI': 'HDFC Bank',
+        'HDFCPL': 'HDFC Bank',
+        'HDFCRD': 'HDFC Bank',
+        'HDFCSD': 'HDFC Bank',
+        'HDFCSE': 'HDFC Bank',
+        'HDFCUN': 'HDFC Bank',
+        'HRHDFC': 'HDFC Bank',
+        
+        # SBI Bank
+        'SBIBNK': 'SBI Bank',
+        'SBIBN': 'SBI Bank',
+        'SBIUPI': 'SBI Bank',
+        'SBIINB': 'SBI Bank',
+        'ATMSBI': 'SBI Bank',
+        'ATMSMS': 'SBI Bank',
+        
+        # ICICI Bank
+        'ICICIB': 'ICICI Bank',
+        'ICICIN': 'ICICI Bank',
+        'ICICBK': 'ICICI Bank',
+        'ICIBNK': 'ICICI Bank',
+        'ICBANK': 'ICICI Bank',
+        'ICICIH': 'ICICI Bank',
+        'ICICIK': 'ICICI Bank',
+        'ICICIL': 'ICICI Bank',
+        'ICICTC': 'ICICI Bank',
+        'ICIOTP': 'ICICI Bank',
+        
+        # Axis Bank
+        'AXISBK': 'Axis Bank',
+        'AXISB': 'Axis Bank',
+        'AXISHR': 'Axis Bank',
+        'AXISIN': 'Axis Bank',
+        'AXISMR': 'Axis Bank',
+        'AXISPR': 'Axis Bank',
+        'AXISSR': 'Axis Bank',
+        'UTIBNK': 'Axis Bank',
+        
+        # Kotak Mahindra Bank
+        'KOTAKB': 'Kotak Mahindra Bank',
+        'KKBK': 'Kotak Mahindra Bank',
+        
+        # Punjab National Bank
+        'PNBKOT': 'Punjab National Bank',
+        'PNBKN': 'Punjab National Bank',
+        'PUNBNK': 'Punjab National Bank',
+        
+        # Bank of Baroda
+        'BOBRBK': 'Bank of Baroda',
+        'BOBAR': 'Bank of Baroda',
+        'BOBBIZ': 'Bank of Baroda',
+        'BOBBNK': 'Bank of Baroda',
+        'BOBCMS': 'Bank of Baroda',
+        'BOBMSG': 'Bank of Baroda',
+        'BOBSMS': 'Bank of Baroda',
+        'BOBUPI': 'Bank of Baroda',
+        
+        # IDFC First Bank
+        'IDFCBK': 'IDFC First Bank',
+        'IDFIFB': 'IDFC First Bank',
+        'IDFCCM': 'IDFC First Bank',
+        'IDFCFB': 'IDFC First Bank',
+        'IDFCFZ': 'IDFC First Bank',
+        
+        # IndusInd Bank
+        'INDUSB': 'IndusInd Bank',
+        'INDUSA': 'IndusInd Bank',
+        'INDUSO': 'IndusInd Bank',
+        
+        # Yes Bank
+        'YESBNK': 'Yes Bank',
+        
+        # Federal Bank
+        'FEDBNK': 'Federal Bank',
+        'FBL': 'Federal Bank',
+        'FEDADV': 'Federal Bank',
+        
+        # Canara Bank
+        'CANBNK': 'Canara Bank',
+        'CAANBK': 'Canara Bank',
+        'CANRRB': 'Canara Bank',
+        
+        # City Union Bank
+        'CUBANK': 'City Union Bank',
+        'CUBFST': 'City Union Bank',
+        'CUBLTD': 'City Union Bank',
+        
+        # RBL Bank
+        'RATBNK': 'RBL Bank',
+        'RBLBK': 'RBL Bank',
+        
+        # AU Small Finance Bank
+        'AUBANK': 'AU Small Finance Bank',
+        'AUBMSG': 'AU Small Finance Bank',
+        'AUBSMS': 'AU Small Finance Bank',
+        
+        # DCB Bank
+        'DCBBNK': 'DCB Bank',
+        'DCBANK': 'DCB Bank',
+        
+        # Karnataka Bank
+        'KARBNK': 'Karnataka Bank',
+        
+        # Jammu & Kashmir Bank
+        'JKBANK': 'J&K Bank',
+        
+        # Dhanlaxmi Bank
+        'DHANBK': 'Dhanlaxmi Bank',
+        
+        # CSB Bank
+        'CSBBNK': 'CSB Bank',
+        
+        # Citibank
+        'CITIBK': 'Citibank',
+        'CITIBA': 'Citibank',
+        'CITIBN': 'Citibank',
+        'CITI': 'Citibank',
+        
+        # HSBC Bank
+        'HSBCBK': 'HSBC Bank',
+        'HSBCEX': 'HSBC Bank',
+        'HSBCIM': 'HSBC Bank',
+        'HSBCIN': 'HSBC Bank',
+        
+        # Standard Chartered Bank
+        'STANBK': 'Standard Chartered Bank',
+        
+        # DBS Bank
+        'DBSBNK': 'DBS Bank',
+        
+        # Deutsche Bank
+        'DEUTBK': 'Deutsche Bank',
+        
+        # IDBI Bank
+        'IDBIBK': 'IDBI Bank',
+        'IDBIDL': 'IDBI Bank',
+        
+        # Indian Bank
+        'INDBNK': 'Indian Bank',
+        'INBUPI': 'Indian Bank',
+        
+        # Indian Overseas Bank
+        'IOBBNK': 'Indian Overseas Bank',
+        'IOBANK': 'Indian Overseas Bank',
+        'IOBATM': 'Indian Overseas Bank',
+        
+        # Bank of India
+        'BOIIND': 'Bank of India',
+        'BOIINT': 'Bank of India',
+        'BOIJGB': 'Bank of India',
+        'BOIBAL': 'Bank of India',
+        
+        # Central Bank of India
+        'CENTBK': 'Central Bank of India',
+        
+        # Union Bank of India
+        'UNIONB': 'Union Bank of India',
+        'UBIBNK': 'Union Bank of India',
+        
+        # Bank of Maharashtra
+        'BOMBNK': 'Bank of Maharashtra',
+        
+        # Andhra Bank
+        'ANDBNK': 'Andhra Bank',
+        
+        # Corporation Bank
+        'CORPBK': 'Corporation Bank',
+        
+        # Syndicate Bank
+        'SYNBNK': 'Syndicate Bank',
+        
+        # Oriental Bank of Commerce
+        'OBCBNK': 'Oriental Bank of Commerce',
+        
+        # Vijaya Bank
+        'VIJBNK': 'Vijaya Bank',
+        
+        # Dena Bank
+        'DENABK': 'Dena Bank',
+        'BKDENA': 'Dena Bank',
+        
+        # Allahabad Bank
+        'ALBANK': 'Allahabad Bank',
+        
+        # Paytm Payments Bank (SEPARATE)
+        'PAYTM': 'Paytm Payments Bank',
+        'PAYTMP': 'Paytm Payments Bank',
+        
+        # Airtel Payments Bank (SEPARATE)
+        'AIRTEL': 'Airtel Payments Bank',
+        'AIRBNK': 'Airtel Payments Bank',
+        'AIRBSE': 'Airtel Payments Bank',
+        'AIRBSI': 'Airtel Payments Bank',
+        
+        # Fino Payments Bank (SEPARATE)
+        'FINOBK': 'Fino Payments Bank',
+        'FINOHR': 'Fino Payments Bank',
+        'FINOIN': 'Fino Payments Bank',
+        'FINOPB': 'Fino Payments Bank',
+        'FINO': 'Fino Payments Bank',
+        'FSLBK': 'Fino Payments Bank',
+        
+        # Jio Payments Bank (SEPARATE)
+        'JPYBL': 'Jio Payments Bank',
+        
+        # NSDL Payments Bank (SEPARATE)
+        'NSDL': 'NSDL Payments Bank',
+        
+        # India Post Payments Bank (SEPARATE)
+        'IPBCOM': 'India Post Payments Bank',
+        'IPBKYC': 'India Post Payments Bank',
+        'IPBMSG': 'India Post Payments Bank',
+        'IPBOFR': 'India Post Payments Bank',
+        'IPBOTP': 'India Post Payments Bank',
+        'IPBSEC': 'India Post Payments Bank',
+        
+        # Equitas Small Finance Bank (SEPARATE)
+        'EQUITAS': 'Equitas Small Finance Bank',
+        'EQBANK': 'Equitas Small Finance Bank',
+        'EQUTAS': 'Equitas Small Finance Bank',
+        'EQUTAT': 'Equitas Small Finance Bank',
+        'EQUTAX': 'Equitas Small Finance Bank',
+        
+        # Jana Small Finance Bank (SEPARATE)
+        'JANABK': 'Jana Small Finance Bank',
+        'JANATR': 'Jana Small Finance Bank',
+        'JANATX': 'Jana Small Finance Bank',
+        
+        # Fincare Small Finance Bank (SEPARATE)
+        'FNCARE': 'Fincare Small Finance Bank',
+        
+        # Suryoday Small Finance Bank (SEPARATE)
+        'SURYODAY': 'Suryoday Small Finance Bank',
+        
+        # Ujjivan Small Finance Bank (SEPARATE)
+        'UJJIVAN': 'Ujjivan Small Finance Bank',
+        
+        # Bandhan Bank (SEPARATE)
+        'BANDHAN': 'Bandhan Bank',
+        'BDNSMS': 'Bandhan Bank',
+        'BNDNBK': 'Bandhan Bank',
+        'BNDNHL': 'Bandhan Bank',
+        
+        # ESAF Small Finance Bank (SEPARATE)
+        'ESAFIT': 'ESAF Small Finance Bank',
+        'ESAFOT': 'ESAF Small Finance Bank',
+        'ESAFPB': 'ESAF Small Finance Bank',
+        'ESAFPR': 'ESAF Small Finance Bank',
+        'ESAFSF': 'ESAF Small Finance Bank',
+        'ESAFTR': 'ESAF Small Finance Bank',
+        'ESFUAT': 'ESAF Small Finance Bank',
+        'EASFBT': 'ESAF Small Finance Bank',
+    }
+    
+    # Check exact match first
+    for sender_id, bank_name in bank_mapping.items():
+        if sender_upper.startswith(sender_id):
+            return bank_name
+    
+    # If no match, return sender as-is
+    return sender
+
 async def get_firebase_data(url, key, path="clients"):
     try:
         params = {"auth": key} if key else {}
@@ -318,36 +844,31 @@ async def get_device_messages(firebase_url, firebase_key, device_id):
 def parse_balance_from_sms(sms_text, sender):
     """
     Parse balance and transaction info from SMS.
-    Supports all major Indian bank formats:
-    - HDFC, SBI, ICICI, Axis, Kotak, PNB, BoB, etc.
-    - UPI apps: PhonePe, Google Pay, Paytm, BHIM
+    Supports all major Indian bank formats.
+    Filters out spam senders.
     """
     if not sms_text:
         return None
     
+    # Check if sender is valid bank
+    if not is_valid_bank_sender(sender):
+        return None
+    
     sms_lower = sms_text.lower()
     
-    # Bank name from sender
-    bank_name = sender.strip()
+    # Get clean bank name
+    bank_name = clean_bank_name(sender)
     
     # Extract balance - multiple patterns for different banks
     balance = None
     balance_patterns = [
-        # "Balance: Rs 5000" / "Bal: Rs.5000" / "Available balance Rs 5000"
         r'(?:bal(?:ance)?|avail(?:able)?|avlbl|avl)\s*(?:is|:|=)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
-        # "Rs 5000 balance" / "Rs.5000 available"
         r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*(?:bal(?:ance)?|avail(?:able)?)',
-        # "Bal Rs 5000"
         r'\b(?:bal|balance)\b.*?(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)',
-        # HDFC: "Available balance: INR 5000"
         r'available\s+bal(?:ance)?\s*:\s*(?:inr|rs\.?|₹)\s*([\d,]+\.?\d*)',
-        # SBI: "Avail Bal Rs 5000"
         r'avail\s+bal\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
-        # ICICI: "Balance as on: Rs 5000"
         r'balance\s+as\s+on.*?(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
-        # Kotak: "A/c balance Rs 5000"
         r'a/c\s+bal(?:ance)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
-        # Simple: "Balance 5000"
         r'balance[:\s]+([\d,]+\.?\d*)'
     ]
     
@@ -357,49 +878,55 @@ def parse_balance_from_sms(sms_text, sender):
             balance = match.group(1).replace(',', '')
             break
     
-    # Extract transaction amount - multiple patterns
+    # Extract transaction amount with context awareness
     transaction_amount = None
     transaction_type = None
     
-    # Credit patterns
+    # Credit patterns (money coming IN to YOUR account)
     credit_patterns = [
-        r'credit(?:ed)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
-        r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*credit(?:ed)?',
-        r'received\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        r'credit(?:ed)?\s*(?:to\s+your\s+account)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*credit(?:ed)?\s*(?:to\s+your\s+account)?',
+        r'received\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)\s*(?:in\s+your\s+account)?',
         r'deposit(?:ed)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
         r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*(?:credited|received|deposited)'
     ]
     
-    # Debit patterns
+    # Debit patterns (money going OUT from YOUR account)
     debit_patterns = [
         r'debit(?:ed)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
         r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*debit(?:ed)?',
         r'withdraw(?:n)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
         r'paid\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
         r'spent\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
-        r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*(?:debited|withdrawn|paid|spent)'
+        r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*(?:debited|withdrawn|paid|spent)',
+        # Special: "debited from your account"
+        r'debited\s+from\s+your\s+account\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*debited\s+from\s+your\s+account'
     ]
     
-    # Check for credit
-    for pattern in credit_patterns:
+    # Check for debit FIRST (to avoid confusion with "credited to other person")
+    for pattern in debit_patterns:
         match = re.search(pattern, sms_text, re.IGNORECASE)
         if match:
             amount = match.group(1).replace(',', '')
-            # Make sure it's not the balance amount
             if amount != balance:
                 transaction_amount = amount
-                transaction_type = "credit"
+                transaction_type = "debit"
                 break
     
-    # Check for debit if no credit found
+    # Check for credit only if no debit found
     if not transaction_amount:
-        for pattern in debit_patterns:
+        for pattern in credit_patterns:
             match = re.search(pattern, sms_text, re.IGNORECASE)
             if match:
                 amount = match.group(1).replace(',', '')
                 if amount != balance:
+                    # Additional check: make sure it's not "credited to other person"
+                    context_after = sms_text[match.end():match.end() + 50].lower()
+                    if 'to' in context_after and ('other' in context_after or 'another' in context_after or 'third' in context_after):
+                        continue  # Skip - this is debit from user's perspective
                     transaction_amount = amount
-                    transaction_type = "debit"
+                    transaction_type = "credit"
                     break
     
     # Extract account last 4 digits
@@ -427,36 +954,46 @@ def parse_balance_from_sms(sms_text, sender):
 
 async def analyze_device_balance(firebase_url, firebase_key, device_id):
     """
-    Get ONE confirmed balance per device.
+    Get confirmed balances per device, grouped by bank.
+    If device has 2 banks, return 2 balances (one per bank).
     Logic:
     1. Get all balance messages
-    2. Sort by time (latest first)
-    3. Take latest balance
-    4. Cross-check with latest transaction (credit/debit)
-    5. If balance seems wrong, recalculate using transaction
-    6. Return single confirmed balance
+    2. Filter valid bank senders only
+    3. Group by bank name
+    4. For each bank, get latest balance
+    5. Cross-check with latest transaction (credit/debit)
+    6. Return list of confirmed balances (one per bank)
     """
     messages = await get_device_messages(firebase_url, firebase_key, device_id)
     
-    # Parse all messages
-    all_parsed = []
+    # Parse all messages and group by bank
+    bank_messages = {}  # {bank_name: [messages]}
+    
     for msg in messages:
         if is_blocked_bank(msg["sender"]):
             continue
+        
+        # Only process valid bank senders
+        if not is_valid_bank_sender(msg["sender"]):
+            continue
+        
         parsed = parse_balance_from_sms(msg["text"], msg["sender"])
         if parsed:
             parsed["time"] = msg["time"]
-            all_parsed.append(parsed)
+            bank_name = parsed["bank_name"]
+            
+            if bank_name not in bank_messages:
+                bank_messages[bank_name] = []
+            bank_messages[bank_name].append(parsed)
     
-    if not all_parsed:
+    if not bank_messages:
         return []
     
-    # Sort by time (latest first) - try to parse time for sorting
+    # Helper to parse time for sorting
     def get_time_sort_key(item):
         time_str = item.get("time", "")
         if not time_str:
             return ""
-        # Try to parse time for sorting
         time_formats = [
             "%Y-%m-%d %H:%M:%S",
             "%d/%m/%Y %H:%M:%S",
@@ -469,65 +1006,66 @@ async def analyze_device_balance(firebase_url, firebase_key, device_id):
                 return dt.isoformat()
             except:
                 continue
-        return time_str  # Return as string for fallback sorting
+        return time_str
     
-    try:
-        all_parsed.sort(key=get_time_sort_key, reverse=True)
-    except:
-        pass  # If sorting fails, use original order
+    # Get confirmed balance for each bank
+    confirmed_balances = []
     
-    # Get latest balance message (with balance)
-    latest_balance_msg = None
-    latest_transaction_msg = None
-    
-    for msg in all_parsed:
-        if msg["balance"] and not latest_balance_msg:
-            latest_balance_msg = msg
-        if msg["transaction_amount"] and not latest_transaction_msg:
-            latest_transaction_msg = msg
-    
-    # If we have latest balance, cross-check with transaction
-    if latest_balance_msg:
-        confirmed_balance = latest_balance_msg["balance"]
+    for bank_name, msgs in bank_messages.items():
+        # Sort by time (latest first)
+        try:
+            msgs.sort(key=get_time_sort_key, reverse=True)
+        except:
+            pass
         
-        # If latest transaction is newer than latest balance, recalculate
-        if latest_transaction_msg:
-            # Check if transaction is newer than balance
-            try:
-                bal_time = get_time_sort_key(latest_balance_msg)
-                trans_time = get_time_sort_key(latest_transaction_msg)
-                
-                if trans_time > bal_time:
-                    # Transaction is newer, recalculate balance
-                    try:
-                        bal_val = float(latest_balance_msg["balance"])
-                        trans_val = float(latest_transaction_msg["transaction_amount"])
-                        
-                        if latest_transaction_msg["transaction_type"] == "credit":
-                            confirmed_balance = str(bal_val + trans_val)
-                        elif latest_transaction_msg["transaction_type"] == "debit":
-                            confirmed_balance = str(bal_val - trans_val)
-                    except:
-                        pass  # If calculation fails, use original balance
-            except:
-                pass
+        # Get latest balance and transaction for this bank
+        latest_balance_msg = None
+        latest_transaction_msg = None
         
-        # Return single confirmed balance
-        return [{
-            "bank_name": latest_balance_msg["bank_name"],
-            "balance": confirmed_balance,
-            "transaction_amount": latest_transaction_msg["transaction_amount"] if latest_transaction_msg else None,
-            "transaction_type": latest_transaction_msg["transaction_type"] if latest_transaction_msg else None,
-            "account_last4": latest_balance_msg.get("account_last4"),
-            "time": latest_balance_msg["time"],
-            "raw_sms": latest_balance_msg.get("raw_sms", "")
-        }]
+        for msg in msgs:
+            if msg["balance"] and not latest_balance_msg:
+                latest_balance_msg = msg
+            if msg["transaction_amount"] and not latest_transaction_msg:
+                latest_transaction_msg = msg
+        
+        # Cross-check balance with transaction
+        if latest_balance_msg:
+            confirmed_balance = latest_balance_msg["balance"]
+            
+            if latest_transaction_msg:
+                try:
+                    bal_time = get_time_sort_key(latest_balance_msg)
+                    trans_time = get_time_sort_key(latest_transaction_msg)
+                    
+                    if trans_time > bal_time:
+                        # Transaction is newer, recalculate
+                        try:
+                            bal_val = float(latest_balance_msg["balance"])
+                            trans_val = float(latest_transaction_msg["transaction_amount"])
+                            
+                            if latest_transaction_msg["transaction_type"] == "credit":
+                                confirmed_balance = str(bal_val + trans_val)
+                            elif latest_transaction_msg["transaction_type"] == "debit":
+                                confirmed_balance = str(bal_val - trans_val)
+                        except:
+                            pass
+                except:
+                    pass
+            
+            confirmed_balances.append({
+                "bank_name": bank_name,
+                "balance": confirmed_balance,
+                "transaction_amount": latest_transaction_msg["transaction_amount"] if latest_transaction_msg else None,
+                "transaction_type": latest_transaction_msg["transaction_type"] if latest_transaction_msg else None,
+                "account_last4": latest_balance_msg.get("account_last4"),
+                "time": latest_balance_msg["time"],
+                "raw_sms": latest_balance_msg.get("raw_sms", "")
+            })
+        elif latest_transaction_msg:
+            # Only transaction, no balance
+            confirmed_balances.append(latest_transaction_msg)
     
-    # If no balance message but we have transaction, still return it
-    if latest_transaction_msg:
-        return [latest_transaction_msg]
-    
-    return []
+    return confirmed_balances
 
 # =====================================================================
 # CHANNEL FORWARDING
@@ -664,25 +1202,37 @@ async def check_user_credits(context, user_id):
     save_user_credits(user_id, credits_db)
     
     if new_credits:
+        # Get user settings for notification channel
+        settings = get_user_settings(user_id)
+        credit_notify_enabled = settings.get("credit_notify_enabled", False)
+        credit_notify_channel = settings.get("credit_notify_channel_id", "")
+        
+        # Determine where to send notifications
+        if credit_notify_enabled and credit_notify_channel:
+            # Send to user's channel
+            notify_chat_id = int(credit_notify_channel)
+        else:
+            # Send to user directly (default)
+            notify_chat_id = user_id
+        
         for credit in new_credits:
             message = (
-                "🟢 **💰 NEW CREDIT ALERT 💰** 🟢\n\n"
-                f"💵 **Amount:** ₹{credit['amount']:,.2f}\n"
-                f"🏦 **Bank:** {credit['bank']}\n"
-                f"📱 **Device:** `{credit['device_id']}`\n"
-                f"📞 **Phone:** {credit['phone']}\n"
-                f"💎 **Balance:** ₹{credit['balance']}\n"
-                f"🕐 **Credit Time:** {credit['time']}\n"
-                f"📥 **Firebase Added:** {credit['firebase_added_at'][:10]}\n\n"
-                f"🔗 _Firebase: {credit['firebase_url']}_\n\n"
+                "🟢 💰 NEW CREDIT ALERT 💰 🟢\n\n"
+                f"💵 Amount: ₹{credit['amount']:,.2f}\n"
+                f"🏦 Bank: {credit['bank']}\n"
+                f"📱 Device: {credit['device_id']}\n"
+                f"📞 Phone: {credit['phone']}\n"
+                f"💎 Balance: ₹{credit['balance']}\n"
+                f"🕐 Credit Time: {credit['time']}\n"
+                f"📥 Firebase Added: {credit['firebase_added_at'][:10]}\n\n"
+                f"🔗 Firebase: {credit['firebase_url']}\n\n"
                 f"━━━━━━━━━━━━━━━━━━━━\n"
-                f"💡 **Made by @papiatma**"
+                f"💡 Made by @papiatma"
             )
             try:
                 await context.bot.send_message(
-                    chat_id=user_id,
-                    text=message,
-                    parse_mode="Markdown"
+                    chat_id=notify_chat_id,
+                    text=message
                 )
             except Exception as e:
                 logger.error(f"Failed to send credit alert: {e}")
@@ -1383,7 +1933,9 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"🔔 **Credit Alert:** ₹{settings['credit_alert']:,}\n"
             f"📱 **Device Filter:** {'🟢 Online Only' if settings.get('device_filter') == 'online' else '🌐 All Devices'}\n"
             f"🏦 **Bank Filter:** {len(settings['bank_filter'])} banks\n"
-            f"🔄 **Auto-Refresh:** {'✅ ON' if settings['auto_refresh'] else '❌ OFF'}\n\n"
+            f"🔄 **Auto-Refresh:** {'✅ ON' if settings['auto_refresh'] else '❌ OFF'}\n"
+            f"📢 **Credit Notify:** {'✅ Channel' if settings.get('credit_notify_enabled') else '👤 User DM'}\n"
+            f"💬 **Notify Channel:** {settings.get('credit_notify_channel_id', 'Not set')}\n\n"
             "👇 **Adjust Settings:** 👇\n\n"
             "━━━━━━━━━━━━━━━━━━━━\n"
             "💡 **Made by @papiatma**"
@@ -1394,10 +1946,91 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             [InlineKeyboardButton("📱 Device Filter", callback_data="toggle_device_filter"),
              InlineKeyboardButton("🏦 Bank Filter", callback_data="bank_filter")],
             [InlineKeyboardButton("🔄 Auto-Refresh", callback_data="toggle_auto_refresh")],
+            [InlineKeyboardButton("📢 Credit Notify Settings", callback_data="credit_notify_settings")],
             [InlineKeyboardButton("⬅️ Main Menu", callback_data="main_menu")]
         ]
         await query.edit_message_text(
             settings_text,
+            parse_mode="Markdown",
+            reply_markup=InlineKeyboardMarkup(keyboard)
+        )
+    
+    # === CREDIT NOTIFY SETTINGS ===
+    elif action == "credit_notify_settings":
+        credit_notify_enabled = settings.get("credit_notify_enabled", False)
+        credit_notify_channel = settings.get("credit_notify_channel_id", "")
+        
+        status_text = "✅ Channel" if credit_notify_enabled else "👤 User DM"
+        
+        notify_text = (
+            "📢 **Credit Notification Settings** 📢\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            f"**Status:** {status_text}\n"
+            f"**Channel ID:** {credit_notify_channel if credit_notify_channel else 'Not set'}\n\n"
+            "**How it works:**\n"
+            "1. Enable channel notifications\n"
+            "2. Add bot as admin in your channel\n"
+            "3. Send your channel chat ID\n"
+            "4. Credit alerts will go to your channel\n\n"
+            "**Note:** Bot needs admin permission to send messages in channel\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            "💡 **Made by @papiatma**"
+        )
+        
+        keyboard = [
+            [InlineKeyboardButton(
+                f"{'❌ Disable' if credit_notify_enabled else '✅ Enable'} Channel Notify",
+                callback_data="toggle_credit_notify"
+            )],
+            [InlineKeyboardButton("💬 Set Channel ID", callback_data="set_credit_notify_channel")],
+            [InlineKeyboardButton("⬅️ Settings", callback_data="settings")]
+        ]
+        
+        await query.edit_message_text(
+            notify_text,
+            parse_mode="Markdown",
+            reply_markup=InlineKeyboardMarkup(keyboard)
+        )
+    
+    # === TOGGLE CREDIT NOTIFY ===
+    elif action == "toggle_credit_notify":
+        current = settings.get("credit_notify_enabled", False)
+        settings["credit_notify_enabled"] = not current
+        save_user_settings(user_id, settings)
+        
+        new_status = "✅ Channel" if settings["credit_notify_enabled"] else "👤 User DM"
+        
+        keyboard = [[InlineKeyboardButton("⬅️ Credit Notify Settings", callback_data="credit_notify_settings")]]
+        await query.edit_message_text(
+            f"📢 **Credit Notification Updated!** 📢\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            f"**Status:** {new_status}\n\n"
+            f"{'✅ Credit alerts will go to your channel' if settings['credit_notify_enabled'] else '👤 Credit alerts will go to your DM'}\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            "💡 **Made by @papiatma**",
+            parse_mode="Markdown",
+            reply_markup=InlineKeyboardMarkup(keyboard)
+        )
+    
+    # === SET CREDIT NOTIFY CHANNEL ===
+    elif action == "set_credit_notify_channel":
+        context.user_data["awaiting"] = "credit_notify_channel"
+        keyboard = [[InlineKeyboardButton("❌ Cancel", callback_data="credit_notify_settings")]]
+        await query.edit_message_text(
+            "💬 **Set Channel Chat ID** 💬\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "📤 **Send your channel chat ID now** 📤\n\n"
+            "**How to get channel chat ID:**\n"
+            "1. Add bot as admin in your channel\n"
+            "2. Forward a message from channel to @userinfobot\n"
+            "3. Copy the chat ID (starts with -100...)\n\n"
+            "**Example:**\n"
+            "`-1001234567890`\n\n"
+            "**Important:**\n"
+            "• Bot must be admin in channel\n"
+            "• Bot needs 'Send Messages' permission\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            "💡 **Made by @papiatma**",
             parse_mode="Markdown",
             reply_markup=InlineKeyboardMarkup(keyboard)
         )
@@ -1932,6 +2565,37 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             )
         except ValueError:
             await update.message.reply_text("❌ Invalid amount")
+    
+    elif awaiting == "credit_notify_channel":
+        # Validate channel ID format (should start with -100)
+        channel_id = text.strip()
+        if channel_id.startswith("-100") and channel_id[4:].isdigit():
+            settings = get_user_settings(user_id)
+            settings["credit_notify_channel_id"] = channel_id
+            save_user_settings(user_id, settings)
+            context.user_data.clear()
+            
+            keyboard = [[InlineKeyboardButton("⬅️ Credit Notify Settings", callback_data="credit_notify_settings")]]
+            await update.message.reply_text(
+                f"✅ **Channel ID Set!** ✅\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                f"💬 **Channel ID:** `{channel_id}`\n\n"
+                "**Important:**\n"
+                "1. Make sure bot is admin in this channel\n"
+                "2. Bot needs 'Send Messages' permission\n"
+                "3. Enable 'Channel Notify' to activate\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n"
+                "💡 **Made by @papiatma**",
+                parse_mode="Markdown",
+                reply_markup=InlineKeyboardMarkup(keyboard)
+            )
+        else:
+            await update.message.reply_text(
+                "❌ **Invalid Channel ID** ❌\n\n"
+                "Channel ID should start with -100\n"
+                "Example: -1001234567890\n\n"
+                "Try again or contact @papiatma"
+            )
     
     elif awaiting == "bank_filter":
         banks = [line.strip() for line in text.split('\n') if line.strip()]
